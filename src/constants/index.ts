@@ -1,4 +1,21 @@
-const navLinks = [
+export type AppId =
+  | "finder"
+  | "safari"
+  | "photos"
+  | "contact"
+  | "terminal"
+  | "trash"
+  | "resume"
+  | "txtfile"
+  | "imgfile";
+
+type NavLink = {
+  id: number;
+  name: string;
+  type: AppId;
+};
+
+const navLinks: NavLink[] = [
   {
     id: 1,
     name: "Projects",
@@ -35,44 +52,45 @@ const navIcons = [
   },
 ];
 
-const dockApps = [
-  {
-    id: "finder",
-    name: "Portfolio", // was "Finder"
-    icon: "finder.png",
-    canOpen: true,
-  },
-  {
-    id: "safari",
-    name: "Articles", // was "Safari"
-    icon: "safari.png",
-    canOpen: true,
-  },
-  {
-    id: "photos",
-    name: "Gallery", // was "Photos"
-    icon: "photos.png",
-    canOpen: true,
-  },
-  {
-    id: "contact",
-    name: "Contact", // or "Get in touch"
-    icon: "contact.png",
-    canOpen: true,
-  },
-  {
-    id: "terminal",
-    name: "Skills", // was "Terminal"
-    icon: "terminal.png",
-    canOpen: true,
-  },
-  {
-    id: "trash",
-    name: "Archive", // was "Trash"
-    icon: "trash.png",
-    canOpen: false,
-  },
-];
+const dockApps: { id: AppId; name: string; icon: string; canOpen: boolean }[] =
+  [
+    {
+      id: "finder",
+      name: "Portfolio", // was "Finder"
+      icon: "finder.png",
+      canOpen: true,
+    },
+    {
+      id: "safari",
+      name: "Articles", // was "Safari"
+      icon: "safari.png",
+      canOpen: true,
+    },
+    {
+      id: "photos",
+      name: "Gallery", // was "Photos"
+      icon: "photos.png",
+      canOpen: true,
+    },
+    {
+      id: "contact",
+      name: "Contact", // or "Get in touch"
+      icon: "contact.png",
+      canOpen: true,
+    },
+    {
+      id: "terminal",
+      name: "Skills", // was "Terminal"
+      icon: "terminal.png",
+      canOpen: true,
+    },
+    {
+      id: "trash",
+      name: "Archive", // was "Trash"
+      icon: "trash.png",
+      canOpen: false,
+    },
+  ];
 
 const blogPosts = [
   {
@@ -215,7 +233,24 @@ export {
   gallery,
 };
 
-const WORK_LOCATION = {
+export type Location = {
+  id: number;
+  type?: "work" | "about" | "resume" | "trash";
+  name: string;
+  icon: string;
+  kind: "folder" | "file";
+  position?: string; // icon position inside Finder
+  windowPosition?: string; // optional: Finder window position
+  fileType?: "txt" | "pdf" | "img" | "url" | "fig";
+  description?: string[]; // for txt files
+  subtitle?: string; // for about me txt file
+  image?: string; // for about me txt file
+  imageUrl?: string; // for img files
+  href?: string; // for url and fig files
+  children?: Location[];
+};
+
+const WORK_LOCATION: Location = {
   id: 1,
   type: "work",
   name: "Work",
@@ -383,7 +418,7 @@ const WORK_LOCATION = {
   ],
 };
 
-const ABOUT_LOCATION = {
+const ABOUT_LOCATION: Location = {
   id: 2,
   type: "about",
   name: "About me",
@@ -397,7 +432,7 @@ const ABOUT_LOCATION = {
       kind: "file",
       fileType: "img",
       position: "top-10 left-5",
-      imageUrl: "/images/adrian.jpg",
+      imageUrl: "",
     },
     {
       id: 2,
@@ -406,7 +441,7 @@ const ABOUT_LOCATION = {
       kind: "file",
       fileType: "img",
       position: "top-28 right-72",
-      imageUrl: "/images/adrian-2.jpg",
+      imageUrl: "",
     },
     {
       id: 3,
@@ -415,7 +450,7 @@ const ABOUT_LOCATION = {
       kind: "file",
       fileType: "img",
       position: "top-52 left-80",
-      imageUrl: "/images/adrian-3.jpeg",
+      imageUrl: "",
     },
     {
       id: 4,
@@ -425,9 +460,9 @@ const ABOUT_LOCATION = {
       fileType: "txt",
       position: "top-60 left-5",
       subtitle: "Meet the Developer Behind the Code",
-      image: "/images/adrian.jpg",
+      image: "",
       description: [
-        "Hey! I’m Adrian 👋, a web developer who enjoys building sleek, interactive websites that actually work well.",
+        "Hey! I’m Dmitrii 👋, a web developer who enjoys building sleek, interactive websites that actually work well.",
         "I specialize in JavaScript, React, and Next.js—and I love making things feel smooth, fast, and just a little bit delightful.",
         "I’m big on clean UI, good UX, and writing code that doesn’t need a search party to debug.",
         "Outside of dev work, you'll find me tweaking layouts at 2AM, sipping overpriced coffee, or impulse-buying gadgets I absolutely convinced myself I needed 😅",
@@ -436,7 +471,7 @@ const ABOUT_LOCATION = {
   ],
 };
 
-const RESUME_LOCATION = {
+const RESUME_LOCATION: Location = {
   id: 3,
   type: "resume",
   name: "Resume",
@@ -455,7 +490,7 @@ const RESUME_LOCATION = {
   ],
 };
 
-const TRASH_LOCATION = {
+const TRASH_LOCATION: Location = {
   id: 4,
   type: "trash",
   name: "Trash",
@@ -492,7 +527,9 @@ export const locations = {
 
 const INITIAL_Z_INDEX = 1000;
 
-const WINDOW_CONFIG = {
+export type Window = { isOpen: boolean; zIndex: number; data: Location | null };
+
+const WINDOW_CONFIG: Record<AppId, Window> = {
   finder: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
   contact: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
   resume: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
@@ -501,6 +538,7 @@ const WINDOW_CONFIG = {
   terminal: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
   txtfile: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
   imgfile: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
+  trash: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
 };
 
 export { INITIAL_Z_INDEX, WINDOW_CONFIG };
